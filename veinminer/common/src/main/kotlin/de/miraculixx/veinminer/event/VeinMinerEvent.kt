@@ -22,12 +22,14 @@ import de.miraculixx.veinminer.utils.toNMS
 import de.miraculixx.veinminer.utils.toVeinminer
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.ai.attributes.AttributeModifier
 import net.minecraft.world.entity.ai.attributes.Attributes
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.BaseFireBlock
@@ -141,6 +143,7 @@ object VeinMinerEvent {
         if (settings.decreaseDurability && mainHandItem.remainingDurability() <= 1) return null
 
         if (EventState.enchantmentActive) {
+            migrateLegacyEnchantment(mainHandItem)
             val level = mainHandItem.enchantments.entrySet().firstOrNull { it.key.`is`(EventState.enchantmentKey) }?.intValue ?: 0
             if (level < settings.minEnchantLevel.coerceAtLeast(1)) return null
         }
@@ -152,6 +155,17 @@ object VeinMinerEvent {
         val face = NetworkRouter.lastSurface[player.uuid] ?: Surface.UP
         val sourceLocation = pos.toVeinminer()
         return VeinmineAction(sourceLocation, blocks, mainHandItem, player, sourceLocation, settings, face)
+    }
+
+    /** Converts the pre-rename (hyphenated) enchantment on [item] to the current one */
+    private fun migrateLegacyEnchantment(item: ItemStack) {
+        val legacy = item.enchantments.entrySet().firstOrNull { it.key.`is`(EventState.legacyEnchantmentKey) } ?: return
+        val current = mcServer?.registryAccess()?.lookupOrThrow(Registries.ENCHANTMENT)?.get(EventState.enchantmentKey)?.orElse(null) ?: return
+        val level = legacy.intValue
+        EnchantmentHelper.updateEnchantments(item) {
+            it.removeIf { holder -> holder.`is`(EventState.legacyEnchantmentKey) }
+            it.set(current, level)
+        }
     }
 
     /** If a block may join a client group: server whitelisted, group tools and harvestable with [tool] */

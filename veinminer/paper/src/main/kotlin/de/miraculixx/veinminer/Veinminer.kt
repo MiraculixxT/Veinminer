@@ -29,6 +29,7 @@ class Veinminer : KPaper() {
         lateinit var INSTANCE: Veinminer
         val LOGGER = LogUtils.getLogger()
         val VEINMINE = NamespacedKey("veinminer_enchantment", "veinminer")
+        val LEGACY_VEINMINE = NamespacedKey("veinminer-enchantment", "veinminer")
         var enchantmentActive = false
     }
 

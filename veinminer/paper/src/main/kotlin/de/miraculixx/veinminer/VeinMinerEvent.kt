@@ -22,6 +22,8 @@ import de.miraculixx.veinminer.pattern.Veinmining
 import de.miraculixx.veinminer.pattern.isMatureAgeTarget
 import de.miraculixx.veinminer.utils.toVeinminer
 import io.papermc.paper.datacomponent.DataComponentTypes
+import io.papermc.paper.registry.RegistryAccess
+import io.papermc.paper.registry.RegistryKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -180,6 +182,7 @@ object VeinMinerEvent {
 
         // Check for enchantment level if active
         if (Veinminer.enchantmentActive) {
+            migrateLegacyEnchantment(item)
             val level = item.enchantments.entries.firstOrNull { it.key.key == VEINMINE }?.value ?: 0
             if (level < settings.minEnchantLevel.coerceAtLeast(1)) return null
         }
@@ -197,6 +200,14 @@ object VeinMinerEvent {
     }
 
     /** If a block may join a client group: server whitelisted, group tools and harvestable with [tool] */
+    /** Converts the pre-rename (hyphenated) enchantment on [item] to the current one */
+    private fun migrateLegacyEnchantment(item: ItemStack) {
+        val legacy = item.enchantments.entries.firstOrNull { it.key.key == Veinminer.LEGACY_VEINMINE } ?: return
+        val current = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(VEINMINE) ?: return
+        item.removeEnchantment(legacy.key)
+        item.addUnsafeEnchantment(current, legacy.value)
+    }
+
     private fun canCombine(id: Identifier, hasClientBypass: Boolean, tool: ItemStack, nmsTool: net.minecraft.world.item.ItemStack, needCorrectTool: Boolean): Boolean {
         val key = NamespacedKey(id.namespace, id.path)
         val group = key.groupedBlocks()

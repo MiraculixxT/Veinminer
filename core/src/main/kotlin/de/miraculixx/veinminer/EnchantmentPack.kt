@@ -30,6 +30,9 @@ object EnchantmentPack {
     const val PACK_DIR = "enchantment-pack"
     const val ENCHANTMENT_ID = "veinminer_enchantment:veinminer"
 
+    /** Id used before 2.14.1 (hyphen). Still registered, but hidden from tags, so old items load and get migrated on use. */
+    const val LEGACY_ENCHANTMENT_ID = "veinminer-enchantment:veinminer"
+
     fun loadSettings(configDir: Path): VeinminerEnchantSettings {
         val file = configDir.resolve(SETTINGS_FILE)
         if (!file.exists()) return VeinminerEnchantSettings()
@@ -64,7 +67,7 @@ object EnchantmentPack {
             }
         })
 
-        root.write("data/veinminer_enchantment/enchantment/veinminer.json", buildJsonObject {
+        val enchantment = buildJsonObject {
             putJsonObject("description") {
                 put("translate", "enchantment.veinminer_enchantment.veinminer")
                 put("fallback", "Veinmine")
@@ -83,7 +86,9 @@ object EnchantmentPack {
             put("anvil_cost", settings.anvilCost.coerceAtLeast(0))
             putJsonArray("slots") { add("mainhand") }
             putJsonObject("effects") {}
-        })
+        }
+        root.write("data/veinminer_enchantment/enchantment/veinminer.json", enchantment)
+        root.write("data/veinminer-enchantment/enchantment/veinminer.json", enchantment)
 
         mapOf(
             "in_enchanting_table" to settings.inEnchantingTable,
