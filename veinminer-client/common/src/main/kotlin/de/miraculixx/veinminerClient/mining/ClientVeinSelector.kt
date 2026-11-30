@@ -65,9 +65,9 @@ object ClientVeinSelector {
         if (settings.decreaseDurability && mainHandItem.remainingDurability() <= 1) return null
 
         val enchantKey = NetworkManager.enchantmentKey
-        if (NetworkManager.enchantmentActive && enchantKey != null) {
+        if (NetworkManager.enchantmentActive && enchantKey != null && settings.minEnchantLevel > 0) {
             val level = mainHandItem.enchantments.entrySet().firstOrNull { it.key.`is`(enchantKey) }?.intValue ?: 0
-            if (level < settings.minEnchantLevel.coerceAtLeast(1)) return null
+            if (level < settings.minEnchantLevel) return null
         }
 
         val serverTargets = if (isGroupBlock && !settings.separateGroupMining) blockGroup.blocks else setOf(material)

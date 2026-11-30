@@ -140,9 +140,9 @@ object VeinMinerEvent {
         if (!hasClientBypass && isGroupBlock && !blockGroup.tools.isEmpty() && !blockGroup.tools.contains(mainHandItem.key())) return null
         if (settings.decreaseDurability && mainHandItem.remainingDurability() <= 1) return null
 
-        if (EventState.enchantmentActive) {
+        if (EventState.enchantmentActive && settings.minEnchantLevel > 0) {
             val level = mainHandItem.enchantments.entrySet().firstOrNull { it.key.`is`(EventState.enchantmentKey) }?.intValue ?: 0
-            if (level < settings.minEnchantLevel.coerceAtLeast(1)) return null
+            if (level < settings.minEnchantLevel) return null
         }
 
         val serverTargets = if (isGroupBlock && !settings.separateGroupMining) blockGroup.blocks else setOf(material)
