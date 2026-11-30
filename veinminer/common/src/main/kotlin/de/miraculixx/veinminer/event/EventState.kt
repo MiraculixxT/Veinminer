@@ -18,6 +18,10 @@ object EventState {
     val enchantmentKey: ResourceKey<Enchantment> =
         ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("veinminer_enchantment", "veinminer"))
 
+    /** Pre-rename enchantment id, see [de.miraculixx.veinminer.EnchantmentPack.LEGACY_ENCHANTMENT_ID] */
+    val legacyEnchantmentKey: ResourceKey<Enchantment> =
+        ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("veinminer-enchantment", "veinminer"))
+
     lateinit var configManager: BaseConfigManager<Identifier>
 
     /** Loader plugs in its native permissions API. Defaults to "always allowed". */
