@@ -57,7 +57,7 @@ object ClientVeinSelector {
         val hasClientBypass = settings.client.allBlocks
         val isWhitelisted = isGroupBlock || NetworkManager.veinBlocks.contains(material)
         if (!isWhitelisted && !hasClientBypass) return null
-        if (settings.mustSneak && !player.isCrouching) return null
+        if (!settings.mustSneak.allows(player.isCrouching)) return null
 
         val mainHandItem = player.mainHandItem
         if (settings.needCorrectTool && state.requiresCorrectToolForDrops() && !mainHandItem.isCorrectToolForDrops(state)) return null

@@ -165,7 +165,7 @@ object VeinMinerEvent {
         if (!isWhitelisted && !hasClientBypass) return null
 
         // Check for sneak config
-        if (settings.mustSneak && !player.isSneaking) return null
+        if (!settings.mustSneak.allows(player.isSneaking)) return null
 
         // Check for cooldown
         if (cooldown.contains(player.uniqueId)) return null

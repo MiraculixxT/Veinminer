@@ -8,7 +8,7 @@ import kotlin.reflect.full.memberProperties
 @Serializable
 data class VeinminerSettings(
     var cooldown: Int = 20,
-    var mustSneak: Boolean = false,
+    var mustSneak: TriState = TriState.OFF,
     var delay: Int = 0,
     var maxChain: Int = 100,
     var needCorrectTool: Boolean = true,
@@ -86,7 +86,7 @@ data class VeinminerClientSettings(
 @Serializable
 data class VeinminerSettingsOverride(
     var cooldown: Int? = null,
-    var mustSneak: Boolean? = null,
+    var mustSneak: TriState? = null,
     var delay: Int? = null,
     var maxChain: Int? = null,
     var needCorrectTool: Boolean? = null,

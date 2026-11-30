@@ -50,7 +50,7 @@ To check the current state, leave out the new value argument.
 
 |        Setting         |                         Description                         | Default |
 |:----------------------:|:-----------------------------------------------------------:|:-------:|
-|      `mustSneak`       |               Players must sneak to veinmine                | `false` |
+|      `mustSneak`       | `on`: must sneak, `inverted`: must not sneak, `off`: ignored |  `off`  |
 |       `cooldown`       |    Time between players are able to veinmine (in ticks)     |  `20`   |
 |        `delay`         |    Time between each automated block breaking (in ticks)    |   `1`   |
 |       `maxChain`       |  Max amount of blocks that can break from one source block  |  `100`  |
@@ -109,8 +109,8 @@ See examples underneath for a better understanding, I don't blame you if you thi
 ### Client Overrides
 Those settings will be applied to all users that use the client addon (hotkey).<br>
 E.g. you want to have `mustSneak` enabled in general, but disabled for hotkey users:
-- `/veinminer settings mustSneak true` - True for all
-- `/veinminer settings client override mustSneak false` - False override for hotkey users
+- `/veinminer settings mustSneak on` - On for all
+- `/veinminer settings client override mustSneak off` - Off override for hotkey users
 
 ### Group Overrides
 Those settings will be applied to all users that mine a block from this specific group.<br>

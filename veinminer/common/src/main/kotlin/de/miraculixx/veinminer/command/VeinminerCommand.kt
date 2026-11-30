@@ -10,6 +10,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import de.miraculixx.veinminer.ActiveConfig
 import de.miraculixx.veinminer.data.BlockGroup
+import de.miraculixx.veinminer.data.TriState
 import de.miraculixx.veinminer.data.VeinminerSettingsOverride
 import de.miraculixx.veinminer.utils.cBase
 import de.miraculixx.veinminer.utils.cGreen
@@ -406,6 +407,18 @@ object VeinminerCommand {
                 typeOf<Double>(), typeOf<Double?>() -> doubleArg("$name-new", min = 0.0, max = 1.0) {
                     executesAsync {
                         val value = DoubleArgumentType.getDouble(this, "$name-new") as T
+                        consumer.invoke(value, this)
+                        ActiveConfig.bridge.save()
+                        source.sendSystemMessage(if (restart) settingChanged(name, value) + restartNote() else settingChanged(name, value))
+                    }
+                }
+
+                typeOf<TriState>(), typeOf<TriState?>() -> stringArg("$name-new") {
+                    suggestStrings { TriState.entries.map { it.toString() } }
+                    executesAsync {
+                        val state = TriState.parse(StringArgumentType.getString(this, "$name-new"))
+                            ?: return@executesAsync source.sendSystemMessage(error("Valid values: ") + value(TriState.entries.joinToString("|")))
+                        val value = state as T
                         consumer.invoke(value, this)
                         ActiveConfig.bridge.save()
                         source.sendSystemMessage(if (restart) settingChanged(name, value) + restartNote() else settingChanged(name, value))
