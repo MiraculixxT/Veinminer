@@ -174,6 +174,7 @@ object VeinminerCommand {
                     applySetting("tradeable", { enchant().tradeable }, restart = true) { x, _ -> enchant().tradeable = x }
                     applySetting("lootable", { enchant().lootable }, restart = true) { x, _ -> enchant().lootable = x }
                     applySetting("treasure", { enchant().treasure }, restart = true) { x, _ -> enchant().treasure = x }
+                    applySetting("fallback", { enchant().fallback }, restart = true) { x, _ -> enchant().fallback = x }
                     literal("supportedItems") {
                         executesAsync { source.sendSystemMessage(setting("supportedItems", enchant().supportedItems)) }
                         argument("supportedItems-new", ItemPredicateArgument.itemPredicate(ctx)) {
@@ -407,6 +408,15 @@ object VeinminerCommand {
                 typeOf<Double>(), typeOf<Double?>() -> doubleArg("$name-new", min = 0.0, max = 1.0) {
                     executesAsync {
                         val value = DoubleArgumentType.getDouble(this, "$name-new") as T
+                        consumer.invoke(value, this)
+                        ActiveConfig.bridge.save()
+                        source.sendSystemMessage(if (restart) settingChanged(name, value) + restartNote() else settingChanged(name, value))
+                    }
+                }
+
+                typeOf<String>(), typeOf<String?>() -> greedyStringArg("$name-new") {
+                    executesAsync {
+                        val value = StringArgumentType.getString(this, "$name-new") as T
                         consumer.invoke(value, this)
                         ActiveConfig.bridge.save()
                         source.sendSystemMessage(if (restart) settingChanged(name, value) + restartNote() else settingChanged(name, value))

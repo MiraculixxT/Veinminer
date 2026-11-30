@@ -16,4 +16,5 @@ data class VeinminerEnchantSettings(
     var tradeable: Boolean = true,
     var lootable: Boolean = true,
     var treasure: Boolean = false,
+    var fallback: String = "Veinmine",
 )
