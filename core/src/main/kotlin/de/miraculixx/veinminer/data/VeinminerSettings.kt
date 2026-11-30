@@ -23,6 +23,7 @@ data class VeinminerSettings(
     var minEnchantLevel: Int = 1,
     @SerialName("dontDisplayUpdatesAndIWillNotAskForSupportBeforeUpdatingISwear") var hideUpdates: Boolean = false,
     var debug: Boolean = false,
+    var metrics: Boolean = true,
     val client: VeinminerClientSettings = VeinminerClientSettings()
 ) {
     /**
