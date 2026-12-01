@@ -20,6 +20,7 @@ import de.miraculixx.veinminer.network.NetworkRouter
 import de.miraculixx.veinminer.networking.PaperPlatformNetwork
 import de.miraculixx.veinminer.networking.PaperServerCallbacks
 import de.miraculixx.veinminer.utils.PaperHost
+import de.miraculixx.veinminer.utils.ServerMetrics
 import de.miraculixx.veinminer.utils.cHighlight
 import org.bukkit.NamespacedKey
 import org.bukkit.event.player.PlayerJoinEvent
@@ -93,6 +94,9 @@ class Veinminer : KPaper() {
         PaperConfigManager.reload(true)
         VeinMinerEvent.enabled = true // Combat pesky plugins calling events before server boot
         LOGGER.info("All events enabled!")
+        ServerMetrics.start(PaperConfigManager, VeinminerCompatibility.platform.name.lowercase(), false) {
+            server.pluginManager.getPlugin("veinminer_enchantment")?.pluginMeta?.version
+        }
     }
 
     override fun shutdown() {

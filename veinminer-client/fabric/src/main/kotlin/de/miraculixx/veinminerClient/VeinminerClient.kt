@@ -33,6 +33,7 @@ class VeinminerClient : ClientModInitializer {
 
         HUDProvider.instance = FabricHUDRenderer
         ClientLifecycle.initConfig(fabricLoader.configDir)
+        ClientLifecycle.startMetrics(fabricLoader.configDir, "fabric", instance.metadata.version.friendlyString)
         FabricKeyBindings.register()
         NetworkManager.init(FabricClientPlatformNetwork)
 

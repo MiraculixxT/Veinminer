@@ -39,4 +39,10 @@ The server can configure client behavior with the following options. The client 
 |      `allowAllBlocks`       | If hotkey user can veinmine every block (respecting other settings) |  false  |
 |    `allowClientGroups`      | If patterns can combine their block filter into an own group (still limited to allowed blocks) |  true   |
 
+---
+
+**Anonymous Statistics**: Veinminer client sends anonymous stats like versions & custom pattern amount to `api.miraculixx.de`. 
+No player data or IP addresses are stored, data of installs that stopped reporting is deleted after 30 days. 
+Opt out: `"metrics": false` inside `config/Veinminer/client_patterns.json`.
+
 Platform Notice: No reuploads or forks are allowed on Modrinth & CurseForge

@@ -15,6 +15,7 @@ import de.miraculixx.veinminer.network.NetworkRouter
 import de.miraculixx.veinminer.network.ServerCallbacksImpl
 import de.miraculixx.veinminer.networking.FabricPlatformNetwork
 import de.miraculixx.veinminer.utils.FabricHost
+import de.miraculixx.veinminer.utils.ServerMetrics
 import de.miraculixx.veinminer.utils.cGreen
 import de.miraculixx.veinminer.utils.cHighlight
 import de.miraculixx.veinminer.utils.cRed
@@ -81,6 +82,11 @@ class Veinminer : ModInitializer {
         ServerLifecycleEvents.SERVER_STARTING.register { server ->
             mcServer = server
             ConfigManager.reload(true) // Load config data
+        }
+        ServerLifecycleEvents.SERVER_STARTED.register { server ->
+            ServerMetrics.start(ConfigManager, "fabric", !server.isDedicatedServer) {
+                fabricLoader.getModContainer("veinminer_enchantment").getOrNull()?.metadata?.version?.friendlyString
+            }
         }
         ServerLifecycleEvents.SERVER_STOPPED.register { _ -> mcServer = null }
         NetworkRouter.init(FabricPlatformNetwork, ServerCallbacksImpl)

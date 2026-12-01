@@ -39,6 +39,7 @@ class VeinminerClient(modBus: IEventBus, container: ModContainer) {
 
         HUDProvider.instance = NeoHUDRenderer
         ClientLifecycle.initConfig(FMLPaths.CONFIGDIR.get())
+        ClientLifecycle.startMetrics(FMLPaths.CONFIGDIR.get(), "neoforge", container.modInfo.version.toString())
 
         container.registerExtensionPoint(IConfigScreenFactory::class.java) {
             IConfigScreenFactory { _, parent -> PatternConfigScreen(parent) }

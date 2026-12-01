@@ -1,11 +1,15 @@
 package de.miraculixx.veinminerClient
 
 import com.mojang.logging.LogUtils
+import de.miraculixx.veinminer.Metrics
 import de.miraculixx.veinminer.UpdateManager
 import de.miraculixx.veinminerClient.config.ClientPatternConfig
 import de.miraculixx.veinminerClient.network.NetworkManager
 import de.miraculixx.veinminerClient.render.ShapeRouletteOverlay
 import java.nio.file.Path
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import net.minecraft.DetectedVersion
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.toasts.SystemToast
 import net.minecraft.network.chat.Component
@@ -25,6 +29,22 @@ object ClientLifecycle {
         NetworkManager.selectedPattern = selected
         NetworkManager.selectedDepth = ShapeRouletteOverlay.currentDepth
         ClientPatternConfig.setSelection(selected, NetworkManager.selectedDepth)
+    }
+
+    fun startMetrics(configDir: Path, platform: String, version: String) {
+        val dir = configDir.resolve("Veinminer")
+        val hint = "\"metrics\": false in ${dir.resolve("client_patterns.json")}"
+        Metrics.start("client", dir.resolve("metrics-client.json"), LOGGER, hint, { ClientPatternConfig.settings.metrics }) { id ->
+            val patterns = ClientPatternConfig.settings.patterns.toList()
+            buildJsonObject {
+                put("id", id)
+                put("platform", platform)
+                put("mcVersion", DetectedVersion.tryDetectVersion().name)
+                put("version", version)
+                put("patterns", patterns.size)
+                put("whitelistPatterns", patterns.count { it.whitelist.isNotEmpty() })
+            }
+        }
     }
 
     fun onJoin(mc: Minecraft, version: String) {
