@@ -14,6 +14,7 @@ import de.miraculixx.veinminer.network.NetworkRouter
 import de.miraculixx.veinminer.network.ServerCallbacksImpl
 import de.miraculixx.veinminer.networking.NeoForgePlatformNetwork
 import de.miraculixx.veinminer.utils.NeoForgeHost
+import de.miraculixx.veinminer.utils.ServerMetrics
 import de.miraculixx.veinminer.utils.cGreen
 import de.miraculixx.veinminer.utils.cHighlight
 import de.miraculixx.veinminer.utils.cRed
@@ -34,6 +35,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent
 import net.neoforged.neoforge.event.entity.player.PlayerEvent
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent
 import net.neoforged.neoforge.event.level.BlockEvent
+import net.neoforged.neoforge.event.server.ServerStartedEvent
 import net.neoforged.neoforge.event.server.ServerStartingEvent
 import net.neoforged.neoforge.event.server.ServerStoppedEvent
 import org.slf4j.Logger
@@ -94,6 +96,11 @@ class Veinminer(modBus: IEventBus, container: ModContainer) {
         gameBus.addListener<ServerStartingEvent> { event ->
             mcServer = event.server
             ConfigManager.reload(true)
+        }
+        gameBus.addListener<ServerStartedEvent> { event ->
+            ServerMetrics.start(ConfigManager, "neoforge", !event.server.isDedicatedServer) {
+                ModList.get().getModContainerById("veinminer_enchantment").orElse(null)?.modInfo?.version?.toString()
+            }
         }
         gameBus.addListener<ServerStoppedEvent> { _ ->
             mcServer = null

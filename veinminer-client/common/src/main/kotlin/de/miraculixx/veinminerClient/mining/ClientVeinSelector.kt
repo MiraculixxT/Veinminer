@@ -57,7 +57,7 @@ object ClientVeinSelector {
         val hasClientBypass = settings.client.allBlocks
         val isWhitelisted = isGroupBlock || NetworkManager.veinBlocks.contains(material)
         if (!isWhitelisted && !hasClientBypass) return null
-        if (settings.mustSneak && !player.isCrouching) return null
+        if (!settings.mustSneak.allows(player.isCrouching)) return null
 
         val mainHandItem = player.mainHandItem
         if (settings.needCorrectTool && state.requiresCorrectToolForDrops() && !mainHandItem.isCorrectToolForDrops(state)) return null
@@ -65,9 +65,9 @@ object ClientVeinSelector {
         if (settings.decreaseDurability && mainHandItem.remainingDurability() <= 1) return null
 
         val enchantKey = NetworkManager.enchantmentKey
-        if (NetworkManager.enchantmentActive && enchantKey != null) {
+        if (NetworkManager.enchantmentActive && enchantKey != null && settings.minEnchantLevel > 0) {
             val level = mainHandItem.enchantments.entrySet().firstOrNull { it.key.`is`(enchantKey) }?.intValue ?: 0
-            if (level < settings.minEnchantLevel.coerceAtLeast(1)) return null
+            if (level < settings.minEnchantLevel) return null
         }
 
         val serverTargets = if (isGroupBlock && !settings.separateGroupMining) blockGroup.blocks else setOf(material)

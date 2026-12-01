@@ -26,6 +26,7 @@ data class ClientPatternSettings(
     var selectedDepth: Int = KeyPress.UNLIMITED_DEPTH,
     val names: MutableMap<String, String> = mutableMapOf(),
     val icons: MutableMap<String, String> = mutableMapOf(),
+    var metrics: Boolean = true,
 )
 
 object ClientPatternConfig {

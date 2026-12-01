@@ -165,7 +165,7 @@ object VeinMinerEvent {
         if (!isWhitelisted && !hasClientBypass) return null
 
         // Check for sneak config
-        if (settings.mustSneak && !player.isSneaking) return null
+        if (!settings.mustSneak.allows(player.isSneaking)) return null
 
         // Check for cooldown
         if (cooldown.contains(player.uniqueId)) return null
@@ -179,9 +179,9 @@ object VeinMinerEvent {
         if (settings.decreaseDurability && item.remainingDurability() <= 1) return null
 
         // Check for enchantment level if active
-        if (Veinminer.enchantmentActive) {
+        if (Veinminer.enchantmentActive && settings.minEnchantLevel > 0) {
             val level = item.enchantments.entries.firstOrNull { it.key.key == VEINMINE }?.value ?: 0
-            if (level < settings.minEnchantLevel.coerceAtLeast(1)) return null
+            if (level < settings.minEnchantLevel) return null
         }
 
         // Perform veinminer

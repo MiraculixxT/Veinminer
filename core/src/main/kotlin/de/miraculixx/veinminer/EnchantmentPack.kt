@@ -67,7 +67,7 @@ object EnchantmentPack {
         root.write("data/veinminer_enchantment/enchantment/veinminer.json", buildJsonObject {
             putJsonObject("description") {
                 put("translate", "enchantment.veinminer_enchantment.veinminer")
-                put("fallback", "Veinmine")
+                put("fallback", settings.fallback)
             }
             put("supported_items", settings.supportedItems)
             put("weight", settings.weight.coerceIn(1, 1024))
