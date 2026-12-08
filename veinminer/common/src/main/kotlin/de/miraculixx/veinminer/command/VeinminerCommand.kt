@@ -2,10 +2,6 @@
 
 package de.miraculixx.veinminer.command
 
-import com.mojang.brigadier.arguments.BoolArgumentType
-import com.mojang.brigadier.arguments.DoubleArgumentType
-import com.mojang.brigadier.arguments.IntegerArgumentType
-import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import de.miraculixx.veinminer.ActiveConfig
@@ -23,8 +19,11 @@ import de.miraculixx.veinminer.utils.permissionGroups
 import de.miraculixx.veinminer.utils.permissionReload
 import de.miraculixx.veinminer.utils.permissionSettings
 import de.miraculixx.veinminer.utils.permissionToggle
-import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.arguments.BooleanArgument
+import net.minecraft.commands.arguments.DoubleArgument
+import net.minecraft.commands.arguments.IntegerArgument
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument
 import net.minecraft.commands.arguments.item.ItemPredicateArgument
 import net.minecraft.core.registries.Registries
@@ -39,7 +38,7 @@ import kotlin.reflect.typeOf
 
 object VeinminerCommand {
 
-    fun build(ctx: CommandBuildContext): LiteralArgumentBuilder<CommandSourceStack> =
+    fun build(): LiteralArgumentBuilder<CommandSourceStack> =
         veinminerCommand("veinminer") {
             executesAsync {
                 val host = ActiveHost.host
@@ -77,7 +76,7 @@ object VeinminerCommand {
                 executesAsync { source.sendSystemMessage(usage("/veinminer blocks <add/remove> <block>")) }
 
                 literal("add") {
-                    argument("block", BlockPredicateArgument.blockPredicate(ctx)) {
+                    argument("block", BlockPredicateArgument.blockPredicate()) {
                         executesAsync {
                             val id = getRaw(3) ?: return@executesAsync source.sendSystemMessage(error("Block can not be null"))
                             if (ActiveConfig.bridge.veinBlocksRaw.add(id)) {
@@ -91,7 +90,7 @@ object VeinminerCommand {
                 }
 
                 literal("remove") {
-                    argument("block", BlockPredicateArgument.blockPredicate(ctx)) {
+                    argument("block", BlockPredicateArgument.blockPredicate()) {
                         suggestStrings { c -> c.suggestFilteredList(ActiveConfig.bridge.veinBlocksRaw) }
                         executesAsync {
                             val id = getRaw(3) ?: return@executesAsync source.sendSystemMessage(error("Block can not be null"))
@@ -161,7 +160,7 @@ object VeinminerCommand {
                     )
                 }
 
-                requiresAll({ ActiveHost.host.enchantmentActive && Permissions.check(it, permissionSettings) }) {
+                requiresAll(permissionSettings, { ActiveHost.host.enchantmentActive }) {
                     val enchant = { ActiveConfig.bridge.enchantSettings }
                     applySetting("maxLevel", { enchant().maxLevel }, restart = true) { x, _ -> enchant().maxLevel = x }
                     applySetting("weight", { enchant().weight }, restart = true) { x, _ -> enchant().weight = x }
@@ -177,7 +176,7 @@ object VeinminerCommand {
                     applySetting("fallback", { enchant().fallback }, restart = true) { x, _ -> enchant().fallback = x }
                     literal("supportedItems") {
                         executesAsync { source.sendSystemMessage(setting("supportedItems", enchant().supportedItems)) }
-                        argument("supportedItems-new", ItemPredicateArgument.itemPredicate(ctx)) {
+                        argument("supportedItems-new", ItemPredicateArgument.itemPredicate()) {
                             executesAsync {
                                 val raw = getRaw(3)
                                 if (raw == null || !source.isValidItemTarget(raw)) return@executesAsync source.sendSystemMessage(error("Only plain item IDs or item tags are allowed"))
@@ -246,7 +245,7 @@ object VeinminerCommand {
                     stringArg("group") {
                         suggestStrings { ActiveConfig.bridge.groupsRaw.map { it.name } }
                         executesAsync {
-                            val name = StringArgumentType.getString(this, "group")
+                            val name = StringArgument.getString(this, "group")
                             val group = groupExists(name) ?: return@executesAsync source.sendSystemMessage(error("Group ") + value(name) + error(" does not exist"))
                             group.print(source)
                         }
@@ -262,17 +261,17 @@ object VeinminerCommand {
                 literal("create") {
                     stringArg("name") {
                         executesAsync {
-                            val name = StringArgumentType.getString(this, "name")
+                            val name = StringArgument.getString(this, "name")
                             source.createGroup(name, mutableSetOf())
                         }
-                        argument("block1", BlockPredicateArgument.blockPredicate(ctx)) {
+                        argument("block1", BlockPredicateArgument.blockPredicate()) {
                             executesAsync {
-                                val name = StringArgumentType.getString(this, "name")
+                                val name = StringArgument.getString(this, "name")
                                 source.createGroup(name, getRaw(4)?.let { mutableSetOf(it) } ?: mutableSetOf())
                             }
-                            argument("block2", BlockPredicateArgument.blockPredicate(ctx)) {
+                            argument("block2", BlockPredicateArgument.blockPredicate()) {
                                 executesAsync {
-                                    val name = StringArgumentType.getString(this, "name")
+                                    val name = StringArgument.getString(this, "name")
                                     source.createGroup(name, setOf(getRaw(4), getRaw(5)).mapNotNull { it }.toMutableSet())
                                 }
                             }
@@ -284,7 +283,7 @@ object VeinminerCommand {
                     stringArg("group") {
                         suggestStrings { ActiveConfig.bridge.groupsRaw.map { it.name } }
                         executesAsync {
-                            val name = StringArgumentType.getString(this, "group").lowercase()
+                            val name = StringArgument.getString(this, "group").lowercase()
                             val group = groupExists(name) ?: return@executesAsync source.sendSystemMessage(error("Group ") + value(name) + error(" does not exist"))
                             ActiveConfig.bridge.groupsRaw.removeIf { it === group } // data class hash changes on edit, set.remove would miss it
                             source.sendSystemMessage(success("Removed group ") + value(name))
@@ -297,41 +296,41 @@ object VeinminerCommand {
                     stringArg("group") {
                         suggestStrings { ActiveConfig.bridge.groupsRaw.map { it.name } }
                         literal("add-block") {
-                            argument("block", BlockPredicateArgument.blockPredicate(ctx)) {
+                            argument("block", BlockPredicateArgument.blockPredicate()) {
                                 executesAsync {
-                                    val name = StringArgumentType.getString(this, "group")
+                                    val name = StringArgument.getString(this, "group")
                                     source.editContent(name, getRaw(5), true, true)
                                 }
                             }
                         }
                         literal("remove-block") {
-                            argument("block", BlockPredicateArgument.blockPredicate(ctx)) {
+                            argument("block", BlockPredicateArgument.blockPredicate()) {
                                 suggestStrings { c ->
                                     val group = c.getArgument("group", String::class.java)
                                     c.suggestFilteredList(groupExists(group)?.blocks)
                                 }
                                 executesAsync {
-                                    val name = StringArgumentType.getString(this, "group")
+                                    val name = StringArgument.getString(this, "group")
                                     source.editContent(name, getRaw(5), true, false)
                                 }
                             }
                         }
                         literal("add-tool") {
-                            argument("tool", ItemPredicateArgument.itemPredicate(ctx)) {
+                            argument("tool", ItemPredicateArgument.itemPredicate()) {
                                 executesAsync {
-                                    val name = StringArgumentType.getString(this, "group")
+                                    val name = StringArgument.getString(this, "group")
                                     source.editContent(name, getRaw(5), false, true)
                                 }
                             }
                         }
                         literal("remove-tool") {
-                            argument("tool", ItemPredicateArgument.itemPredicate(ctx)) {
+                            argument("tool", ItemPredicateArgument.itemPredicate()) {
                                 suggestStrings { c ->
                                     val group = c.getArgument("group", String::class.java)
                                     c.suggestFilteredList(groupExists(group)?.tools)
                                 }
                                 executesAsync {
-                                    val name = StringArgumentType.getString(this, "group")
+                                    val name = StringArgument.getString(this, "group")
                                     source.editContent(name, getRaw(5), false, false)
                                 }
                             }
@@ -389,7 +388,7 @@ object VeinminerCommand {
             when (typeOf<T>()) {
                 typeOf<Boolean>(), typeOf<Boolean?>() -> boolArg("$name-new") {
                     executesAsync {
-                        val value = BoolArgumentType.getBool(this, "$name-new") as T
+                        val value = BooleanArgument.getBool(this, "$name-new") as T
                         consumer.invoke(value, this)
                         ActiveConfig.bridge.save()
                         source.sendSystemMessage(if (restart) settingChanged(name, value) + restartNote() else settingChanged(name, value))
@@ -398,7 +397,7 @@ object VeinminerCommand {
 
                 typeOf<Int>(), typeOf<Int?>() -> intArg("$name-new", min = 0) {
                     executesAsync {
-                        val value = IntegerArgumentType.getInteger(this, "$name-new") as T
+                        val value = IntegerArgument.getInteger(this, "$name-new") as T
                         consumer.invoke(value, this)
                         ActiveConfig.bridge.save()
                         source.sendSystemMessage(if (restart) settingChanged(name, value) + restartNote() else settingChanged(name, value))
@@ -407,7 +406,7 @@ object VeinminerCommand {
 
                 typeOf<Double>(), typeOf<Double?>() -> doubleArg("$name-new", min = 0.0, max = 1.0) {
                     executesAsync {
-                        val value = DoubleArgumentType.getDouble(this, "$name-new") as T
+                        val value = DoubleArgument.getDouble(this, "$name-new") as T
                         consumer.invoke(value, this)
                         ActiveConfig.bridge.save()
                         source.sendSystemMessage(if (restart) settingChanged(name, value) + restartNote() else settingChanged(name, value))
@@ -416,7 +415,7 @@ object VeinminerCommand {
 
                 typeOf<String>(), typeOf<String?>() -> greedyStringArg("$name-new") {
                     executesAsync {
-                        val value = StringArgumentType.getString(this, "$name-new") as T
+                        val value = StringArgument.getString(this, "$name-new") as T
                         consumer.invoke(value, this)
                         ActiveConfig.bridge.save()
                         source.sendSystemMessage(if (restart) settingChanged(name, value) + restartNote() else settingChanged(name, value))
@@ -426,7 +425,7 @@ object VeinminerCommand {
                 typeOf<TriState>(), typeOf<TriState?>() -> stringArg("$name-new") {
                     suggestStrings { TriState.entries.map { it.toString() } }
                     executesAsync {
-                        val state = TriState.parse(StringArgumentType.getString(this, "$name-new"))
+                        val state = TriState.parse(StringArgument.getString(this, "$name-new"))
                             ?: return@executesAsync source.sendSystemMessage(error("Valid values: ") + value(TriState.entries.joinToString("|")))
                         val value = state as T
                         consumer.invoke(value, this)
@@ -467,7 +466,7 @@ object VeinminerCommand {
             stringArg("key") {
                 suggestStrings { c -> c.resolve().nonNullKeys() }
                 executesAsync {
-                    val key = StringArgumentType.getString(this, "key")
+                    val key = StringArgument.getString(this, "key")
                     if (resolve().unset(key)) {
                         source.sendSystemMessage(success("Unset override ") + value(key))
                         ActiveConfig.bridge.save()

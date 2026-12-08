@@ -5,11 +5,10 @@ import de.miraculixx.veinminer.pattern.PatternConfig
 import de.miraculixx.veinminerClient.KeyBindManager
 import de.miraculixx.veinminerClient.config.ClientPatternConfig
 import de.miraculixx.veinminerClient.constants.KeyBindings
-import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
@@ -73,13 +72,13 @@ object ShapeRouletteOverlay {
         if (depthIdx >= 0) depthIndex = depthIdx
     }
 
-    fun render(graphics: GuiGraphicsExtractor, deltaTracker: DeltaTracker) {
+    fun render(graphics: GuiGraphicsExtractor) {
         val elapsed = System.currentTimeMillis() - lastInteractionMs
         if (lastInteractionMs == 0L || elapsed > FADE_DELAY_MS + FADE_DURATION_MS) {
             if (KeyBindManager.isScrollAllowed && ClientPatternConfig.settings.showShortcutHint) drawHint(graphics)
             return
         }
-        advance(deltaTracker.realtimeDeltaTicks)
+        advance(graphics.deltaTracker().realtimeDeltaTicks)
         val alpha = computeAlpha(elapsed)
         if (alpha <= 0) return
 
@@ -147,7 +146,7 @@ object ShapeRouletteOverlay {
             val customTexture = customIconTexture(pattern)
             val iconTint = if (rel == 0 && customTexture == null) mixAlpha(rowAlpha, 0xFF, accent) else mixAlpha(rowAlpha, 0xFF, 0xFFFFFF)
             g.blit(
-                RenderPipelines.GUI_TEXTURED, customTexture ?: pattern.icon(),
+                GuiPipeline.TEXTURED, customTexture ?: pattern.icon(),
                 iconX, iconY, 0f, 0f,
                 ICON_SIZE, ICON_SIZE, ICON_TEX_SIZE, ICON_TEX_SIZE,
                 iconTint
@@ -219,6 +218,6 @@ object ShapeRouletteOverlay {
 
     private fun playClick(pitch: Float) {
         val mc = Minecraft.getInstance()
-        mc.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), pitch, 0.4f))
+        mc.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch, 0.4f))
     }
 }

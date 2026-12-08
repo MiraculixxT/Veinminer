@@ -82,7 +82,7 @@ Paper uses `paperweight` with `MOJANG_PRODUCTION` reobf and `shadowJar` as the p
 `buildSrc/src/main/kotlin/*.gradle.kts` contains the convention plugins:
 
 - `kotlin-script` - Kotlin JVM, serialization, coroutines, reflect, Java 25 toolchain, `-Xcontext-parameters`.
-- `fabric-script` - fabric-loom, Outlet version resolution, Fabric API, Fabric Language Kotlin, fabric-permissions-api, and resource token expansion.
+- `fabric-script` - fabric-loom, Outlet version resolution, Fabric API, Fabric Language Kotlin, and resource token expansion.
 - `neoforge-script` - moddev, NeoForge runs, KotlinLangForge, and `neoforge.mods.toml` token expansion.
 - `paper-script` - paperweight, run-paper, generated plugin metadata, Kotlin libraries, and kpaper.
 - `publish-script` - Modrinth Minotaur, CurseForgeGradle upload tasks, and Outlet release metadata.
@@ -113,7 +113,7 @@ Permission constants live in `core/src/main/kotlin/de/miraculixx/veinminer/utils
 - `veinminer.groups`
 - `veinminer.reload`
 
-Use the constants, not inline strings. Paper checks Bukkit permissions/op state, Fabric uses `me.lucko:fabric-permissions-api` plus vanilla gamemaster fallback, and NeoForge command permissions use gamemaster command level. NeoForge veinmining itself currently treats the runtime permission hook as allowed because NeoForge has no matching server permission API here.
+Use the constants, not inline strings. Paper checks Bukkit permissions/op state, Fabric uses Fabric API's `fabric-permission-api-v1` (`veinminer.reload` -> `veinminer:reload`) plus vanilla gamemaster fallback, and NeoForge command permissions use gamemaster command level or the vanilla permission atom `veinminer:<node>`. Since 26.4 Fabric/NeoForge command nodes only accept `PermissionProviderCheck`/Fabric `PermissionPredicates` as requirements, so the DSL builds them through `Permissions.installRequirement`. The singleplayer owner (Fabric) or any player in an unpublished singleplayer world (NeoForge) always passes. NeoForge veinmining itself currently treats the runtime permission hook as allowed because NeoForge has no matching server permission API here.
 
 Current settings include `cooldown`, `mustSneak`, `delay`, `maxChain`, `needCorrectTool`, `searchRadius`, `permissionRestricted`, `mergeItemDrops`, `autoUpdate`, `decreaseDurability`, `hungerPerBlock`, `miningSpeedModifier`, `separateGroupMining`, `minEnchantLevel`, and `debug`. Client settings include `allow`, `require`, `translucentBlockHighlight`, `allBlocks`, `allowClientGroups`, and client overrides.
 

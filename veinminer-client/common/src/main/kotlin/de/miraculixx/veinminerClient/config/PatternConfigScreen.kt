@@ -3,7 +3,6 @@ package de.miraculixx.veinminerClient.config
 import com.mojang.blaze3d.Blaze3D
 import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.platform.cursor.CursorTypes
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import com.mojang.blaze3d.vertex.VertexConsumer
 import de.miraculixx.veinminer.pattern.BlockFilter
 import de.miraculixx.veinminer.pattern.PatternConfig
@@ -42,7 +41,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
 import net.minecraft.client.renderer.state.gui.GuiRenderState
 import net.minecraft.core.registries.BuiltInRegistries
@@ -92,7 +91,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
         patternList = PatternList(minecraft, panelWidth())
         val tabs = listOf(PatternsTab(), SettingsTab())
         val tabManager = TabManager({ addRenderableWidget(it) }, { removeWidget(it) }, { currentTab = tabs.indexOf(it) }, { _: Tab? -> })
-        tabBar = MenuTabBar.builder(tabManager, width).addTabs(*tabs.toTypedArray()).build()
+        tabBar = MenuTabBar.builder(tabManager, width).addTab(Component.literal("Patterns"), tabs[0]).addTab(Component.literal("Settings"), tabs[1]).build()
         addRenderableWidget(tabBar)
         tabBar.arrangeElements(width)
         val tabTop = tabBar.rectangle.bottom()
@@ -123,16 +122,17 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
         )
     }
 
-    override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractRenderState(graphics: GuiGraphicsExtractor) {
+        val mouseX = graphics.mouseX()
+        val mouseY = graphics.mouseY()
         val blockUnderlyingHover = colorPicker?.contains(mouseX.toDouble(), mouseY.toDouble()) == true ||
             iconPicker?.contains(mouseX.toDouble(), mouseY.toDouble()) == true
-        val delegatedMouseX = if (blockUnderlyingHover) -1 else mouseX
-        val delegatedMouseY = if (blockUnderlyingHover) -1 else mouseY
         if (patternList.dirty) patternList.refresh()
-        super.extractRenderState(graphics, delegatedMouseX, delegatedMouseY, partialTick)
+        if (blockUnderlyingHover) graphics.extractWithoutMouse { super.extractRenderState(graphics) }
+        else super.extractRenderState(graphics)
         activeWhitelist()?.extractSuggestions(graphics, mouseX, mouseY)
-        colorPicker?.extractRenderState(graphics, mouseX, mouseY, partialTick)
-        iconPicker?.extractRenderState(graphics, mouseX, mouseY, partialTick)
+        colorPicker?.extractRenderState(graphics)
+        iconPicker?.extractRenderState(graphics)
     }
 
     override fun onClose() {
@@ -297,7 +297,6 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             addChild(patternList, 1, 0)
         }
 
-        override fun getTabTitle(): Component = Component.literal("Patterns")
         override fun getTabExtraNarration(): Component = Component.empty()
         override fun getLayout(): Layout = layout
 
@@ -313,7 +312,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
         }
     }
 
-    private class SettingsTab : GridLayoutTab(Component.literal("Settings")) {
+    private class SettingsTab : GridLayoutTab() {
         init {
             val settings = ClientPatternConfig.settings
             layout.rowSpacing(4)
@@ -430,7 +429,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
 
         private val nameBox = EditBox(font, 0, 0, 160, 14, Component.literal("Pattern name")).apply {
             setMaxLength(ClientPatternConfig.MAX_NAME_LENGTH)
-            visible = false
+            isVisible = false
         }
         private var focusNameBox = false
 
@@ -446,7 +445,9 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             downButton,
         )
 
-        override fun extractContent(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, hovered: Boolean, partialTick: Float) {
+        override fun extractContent(graphics: GuiGraphicsExtractor, hovered: Boolean) {
+            val mouseX = graphics.mouseX()
+            val mouseY = graphics.mouseY()
             layoutWidgets()
             val x = contentX
             val y = contentY
@@ -469,9 +470,9 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
                 this@PatternConfigScreen.focused = patternList
                 patternList.focused = this
                 focused = nameBox
-            } else if (nameBox.visible && (!nameBox.isFocused || patternList.focused !== this || this@PatternConfigScreen.focused !== patternList)) commitName()
-            widgets.forEach { it.extractRenderState(graphics, mouseX, mouseY, partialTick) }
-            if (!nameBox.visible) {
+            } else if (nameBox.isVisible && (!nameBox.isFocused || patternList.focused !== this || this@PatternConfigScreen.focused !== patternList)) commitName()
+            widgets.forEach { it.extractRenderState(graphics) }
+            if (!nameBox.isVisible) {
                 val name = ClientPatternConfig.displayName(pattern)
                 val nameX = x + ROW_HEIGHT
                 graphics.text(font, name, nameX, y + 4, -1)
@@ -496,7 +497,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
         }
 
         private fun isOverName(mouseX: Double, mouseY: Double): Boolean {
-            if (nameBox.visible || !patternList.isMouseOver(mouseX, mouseY)) return false
+            if (nameBox.isVisible || !patternList.isMouseOver(mouseX, mouseY)) return false
             val nameX = contentX + ROW_HEIGHT
             return inBounds(mouseX, mouseY, nameX, contentY + 2, font.width(ClientPatternConfig.displayName(pattern)), 12)
         }
@@ -506,13 +507,13 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             nameEditor = this
             nameBox.value = ClientPatternConfig.displayName(pattern)
             nameBox.moveCursorToEnd(false)
-            nameBox.visible = true
+            nameBox.isVisible = true
             focusNameBox = true
         }
 
         fun commitName(apply: Boolean = true) {
-            if (!nameBox.visible) return
-            nameBox.visible = false
+            if (!nameBox.isVisible) return
+            nameBox.isVisible = false
             nameBox.isFocused = false
             if (nameEditor === this) nameEditor = null
             if (apply) ClientPatternConfig.rename(pattern, nameBox.value)
@@ -520,7 +521,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
 
         /** Enter commits, escape cancels */
         fun handleNameKey(event: KeyEvent): Boolean {
-            if (!nameBox.visible) return false
+            if (!nameBox.isVisible) return false
             when {
                 event.isConfirmation -> commitName()
                 event.isEscape -> commitName(apply = false)
@@ -624,7 +625,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
 
         override fun computeHeight(rowWidth: Int): Int = 30
 
-        override fun extractContent(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, hovered: Boolean, partialTick: Float) {
+        override fun extractContent(graphics: GuiGraphicsExtractor, hovered: Boolean) {
             extractPanelBackground(graphics)
             val left = contentX + 6
             if (widgets.isEmpty()) {
@@ -637,7 +638,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             widthSlider.place(left, contentY + 2, sliderW, 20)
             heightSlider.place(left + sliderW + 4, contentY + 2, sliderW, 20)
             directionButton.setPosition(left + sliderW * 2 + 8, contentY + 2)
-            widgets.forEach { it.extractRenderState(graphics, mouseX, mouseY, partialTick) }
+            widgets.forEach { it.extractRenderState(graphics) }
         }
 
         override fun children(): List<GuiEventListener> = widgets
@@ -707,7 +708,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             return 22 + textHeight + layoutChips(0, 0, innerWidth(rowWidth)) + 6
         }
 
-        override fun extractContent(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, hovered: Boolean, partialTick: Float) {
+        override fun extractContent(graphics: GuiGraphicsExtractor, hovered: Boolean) {
             extractPanelBackground(graphics)
             val y = contentY
             val left = contentX + 6
@@ -716,9 +717,9 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
             addButton.setPosition(left + input.width + 4, y + 2)
             combineButton.setPosition(addButton.right + 4, y + 2)
             combineButton.active = !NetworkManager.isVeinminerActive || NetworkManager.settings.client.allowClientGroups
-            input.extractRenderState(graphics, mouseX, mouseY, partialTick)
-            addButton.extractRenderState(graphics, mouseX, mouseY, partialTick)
-            combineButton.extractRenderState(graphics, mouseX, mouseY, partialTick)
+            input.extractRenderState(graphics)
+            addButton.extractRenderState(graphics)
+            combineButton.extractRenderState(graphics)
 
             var lineY = y + 23
             textLines(width).forEach { line ->
@@ -726,7 +727,7 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
                 lineY += font.lineHeight + 1
             }
             layoutChips(left, lineY, innerWidth(width))
-            chips.forEach { it.extractRenderState(graphics, mouseX, mouseY, partialTick) }
+            chips.forEach { it.extractRenderState(graphics) }
         }
 
         override fun children(): List<GuiEventListener> = listOf(input, addButton, combineButton) + chips
@@ -807,7 +808,9 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
         fun contains(mouseX: Double, mouseY: Double): Boolean =
             inBounds(mouseX, mouseY, x, y, w, h) || dropdown.contains(mouseX, mouseY)
 
-        fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        fun extractRenderState(graphics: GuiGraphicsExtractor) {
+            val mouseX = graphics.mouseX()
+            val mouseY = graphics.mouseY()
             graphics.nextStratum()
             graphics.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xE0000000.toInt())
             graphics.fill(x, y, x + w, y + h, 0xFFE8E8E8.toInt())
@@ -817,10 +820,10 @@ class PatternConfigScreen(private val parent: Screen?) : Screen(Component.litera
 
             val stack = ClientPatternConfig.parseItem(input.value)?.let(::ItemStack)
             if (stack != null) graphics.scaledItem(stack, x + 11, y + 11, 32)
-            else graphics.blit(RenderPipelines.GUI_TEXTURED, pattern.icon(), x + 11, y + 11, 0f, 0f, 32, 32, 16, 16, 16, 16, 0xFF000000.toInt() or (pattern.color and 0xFFFFFF))
+            else graphics.blit(GuiPipeline.TEXTURED, pattern.icon(), x + 11, y + 11, 0f, 0f, 32, 32, 16, 16, 16, 16, 0xFF000000.toInt() or (pattern.color and 0xFFFFFF))
 
             graphics.text(font, "Pattern icon", x + 54, y + 8, 0xFFFFFFFF.toInt())
-            input.extractRenderState(graphics, mouseX, mouseY, partialTick)
+            input.extractRenderState(graphics)
             val status = when {
                 stack != null -> Component.literal("✔ ").append(stack.hoverName).withColor(TextColor.GREEN)
                 input.value.isBlank() -> Component.literal("Default icon").withColor(TextColor.GRAY)
@@ -1009,17 +1012,17 @@ private class WhitelistChip(
         setTooltip(Tooltip.create(status.message(entry)?.append("\n")?.append(hint) ?: Component.literal(entry).append("\n").append(hint)))
     }
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
         val (bg, border) = when (status.state) {
             WhitelistStatus.State.PARTIAL -> 0xFF4A3F14.toInt() to 0xFFC8A830.toInt()
             WhitelistStatus.State.BLOCKED, WhitelistStatus.State.INVALID -> 0xFF4A1818.toInt() to 0xFFC83C3C.toInt()
             else -> 0xFF303030.toInt() to 0xFF707070.toInt()
         }
         graphics.fill(x, y, x + width, y + height, bg)
-        graphics.outline(x, y, width, height, if (isHoveredOrFocused) 0xFFFFFFFF.toInt() else border)
+        graphics.outline(x, y, width, height, if (isHighlighted) 0xFFFFFFFF.toInt() else border)
         val font = Minecraft.getInstance().font
         graphics.text(font, label, x + 4, y + 3, 0xFFFFFFFF.toInt(), false)
-        graphics.text(font, "×", x + width - 9, y + 3, if (isHoveredOrFocused) 0xFFFF5555.toInt() else 0xFFA0A0A0.toInt(), false)
+        graphics.text(font, "×", x + width - 9, y + 3, if (isHighlighted) 0xFFFF5555.toInt() else 0xFFA0A0A0.toInt(), false)
         handleCursor(graphics)
     }
 
@@ -1048,8 +1051,8 @@ private class PatternIconButton(
         buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT ||
             buttonInfo.button() == InputConstants.MOUSE_BUTTON_MIDDLE
 
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val bg = if (isHoveredOrFocused) 0xB0505050.toInt() else 0xB0404040.toInt()
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+        val bg = if (isHighlighted) 0xB0505050.toInt() else 0xB0404040.toInt()
         val tint = if (pattern.enabled) pattern.color and 0xFFFFFF else 0x7A7A7A
         graphics.fill(x, y, x + width, y + height, bg)
         graphics.fill(x, y, x + width, y + 1, 0xFFB8B8B8.toInt())
@@ -1058,7 +1061,7 @@ private class PatternIconButton(
         graphics.fill(x + width - 1, y, x + width, y + height, 0xFF222222.toInt())
         val customIcon = ClientPatternConfig.iconStack(pattern)
         if (customIcon == null) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, pattern.icon(), x + 2, y + 2, 0f, 0f, ROW_HEIGHT - 12, ROW_HEIGHT - 12, 16, 16, 16, 16, 0xFF000000.toInt() or tint)
+            graphics.blit(GuiPipeline.TEXTURED, pattern.icon(), x + 2, y + 2, 0f, 0f, ROW_HEIGHT - 12, ROW_HEIGHT - 12, 16, 16, 16, 16, 0xFF000000.toInt() or tint)
         } else {
             graphics.scaledItem(customIcon, x + 2, y + 2, ROW_HEIGHT - 12)
             if (!pattern.enabled) {
@@ -1087,8 +1090,8 @@ private class ColorButton(
     private val pattern: PatternConfig,
     private val onPress: () -> Unit,
 ) : AbstractWidget(0, 0, 34, 22, Component.literal("Color")) {
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val border = if (isHoveredOrFocused) 0xFFFFFFFF.toInt() else 0xFF808080.toInt()
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+        val border = if (isHighlighted) 0xFFFFFFFF.toInt() else 0xFF808080.toInt()
         graphics.fill(x, y, x + width, y + height, 0xFF303030.toInt())
         graphics.fill(x + 3, y + 3, x + width - 3, y + height - 3, 0xFF000000.toInt() or (pattern.color and 0xFFFFFF))
         graphics.fill(x, y, x + width, y + 1, border)
@@ -1111,15 +1114,15 @@ private class MoveSpriteButton(
     private val type: Int,
     private val onPress: () -> Unit,
 ) : AbstractWidget(0, 0, 14, 14, Component.literal("Navigation")) {
-    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val highlight = isHoveredOrFocused && active
+    override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
+        val highlight = isHighlighted && active
         val sprite = when (type) {
             1 -> if (highlight) MOVE_UP_HIGHLIGHTED_SPRITE else MOVE_UP_SPRITE
             2 -> if (highlight) MOVE_DOWN_HIGHLIGHTED_SPRITE else MOVE_DOWN_SPRITE
             else -> if (highlight) X_HIGHLIGHTED_SPRITE else X_SPRITE
         }
         val color = if (active) 0xFFFFFFFF.toInt() else 0x80777777.toInt()
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16, color)
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 16, 16, color)
         handleCursor(graphics)
     }
 
@@ -1210,7 +1213,7 @@ private class FloatingColorPicker(
         }
     }
 
-    fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+    fun extractRenderState(graphics: GuiGraphicsExtractor) {
         graphics.nextStratum()
         graphics.fill(x - 2, y - 2, x + width + 2, y + height + 2, 0xE0000000.toInt())
         graphics.fill(x, y, x + width, y + height, 0xFFE8E8E8.toInt())
@@ -1254,7 +1257,7 @@ private class FloatingColorPicker(
         graphics.fill(hueSelectorX - 3, hueY - 3, hueSelectorX + 4, hueY + hueH + 3, 0xFF000000.toInt())
         graphics.fill(hueSelectorX - 2, hueY - 2, hueSelectorX + 3, hueY + hueH + 2, 0xFFFFFFFF.toInt())
 
-        hexBox.extractRenderState(graphics, mouseX, mouseY, partialTick)
+        hexBox.extractRenderState(graphics)
     }
 
     fun contains(mouseX: Double, mouseY: Double): Boolean =
@@ -1358,7 +1361,7 @@ private fun GuiGraphicsExtractor.gradientQuad(
 ) {
     addGuiElement(
         GradientQuadRenderState(
-            RenderPipelines.GUI,
+            GuiPipeline.DEFAULT,
             TextureSetup.noTexture(),
             Matrix3x2f(pose()),
             x,
@@ -1377,7 +1380,7 @@ private fun GuiGraphicsExtractor.gradientQuad(
 private fun GuiGraphicsExtractor.hueGradient(x: Int, y: Int, width: Int, height: Int) {
     addGuiElement(
         HueStripRenderState(
-            RenderPipelines.GUI,
+            GuiPipeline.DEFAULT,
             TextureSetup.noTexture(),
             Matrix3x2f(pose()),
             x,
@@ -1394,7 +1397,7 @@ private fun GuiGraphicsExtractor.addGuiElement(element: GuiElementRenderState) {
 }
 
 private class GradientQuadRenderState(
-    private val pipeline: RenderPipeline,
+    private val pipeline: GuiPipeline,
     private val textureSetup: TextureSetup,
     private val pose: Matrix3x2fc,
     private val x0: Int,
@@ -1416,7 +1419,7 @@ private class GradientQuadRenderState(
         vertexConsumer.addVertexWith2DPose(pose, x1.toFloat(), y0.toFloat()).setColor(topRight)
     }
 
-    override fun pipeline(): RenderPipeline = pipeline
+    override fun pipeline(): GuiPipeline = pipeline
 
     override fun textureSetup(): TextureSetup = textureSetup
 
@@ -1426,7 +1429,7 @@ private class GradientQuadRenderState(
 }
 
 private class HueStripRenderState(
-    private val pipeline: RenderPipeline,
+    private val pipeline: GuiPipeline,
     private val textureSetup: TextureSetup,
     private val pose: Matrix3x2fc,
     private val x0: Int,
@@ -1452,7 +1455,7 @@ private class HueStripRenderState(
         }
     }
 
-    override fun pipeline(): RenderPipeline = pipeline
+    override fun pipeline(): GuiPipeline = pipeline
 
     override fun textureSetup(): TextureSetup = textureSetup
 

@@ -3,9 +3,6 @@ package de.miraculixx.veinminer.command
 import com.mojang.brigadier.tree.LiteralCommandNode
 import de.miraculixx.veinminer.INSTANCE
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
-import net.minecraft.commands.CommandBuildContext
-import net.minecraft.server.MinecraftServer
-import net.minecraft.world.flag.FeatureFlags
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import io.papermc.paper.command.brigadier.CommandSourceStack as PaperCommandSourceStack
@@ -24,9 +21,7 @@ object PaperVeinminerCommand {
         }
 
         INSTANCE.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->
-            val server = MinecraftServer.getServer()
-            val ctx = CommandBuildContext.simple(server.registryAccess(), FeatureFlags.REGISTRY.allFlags())
-            val node = VeinminerCommand.build(ctx).build()
+            val node = VeinminerCommand.build().build()
             @Suppress("UNCHECKED_CAST")
             event.registrar().register(
                 node as LiteralCommandNode<PaperCommandSourceStack>,

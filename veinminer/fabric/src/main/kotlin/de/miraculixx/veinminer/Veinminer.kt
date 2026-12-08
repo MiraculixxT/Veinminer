@@ -5,6 +5,7 @@ package de.miraculixx.veinminer
 import com.mojang.logging.LogUtils
 import de.miraculixx.veinminer.command.ActiveHost
 import de.miraculixx.veinminer.command.FabricVeinminerCommand
+import de.miraculixx.veinminer.command.FabricVeinminerCommand.toPermissionId
 import de.miraculixx.veinminer.command.VeinminerCommand
 import de.miraculixx.veinminer.config.ConfigManager
 import de.miraculixx.veinminer.event.EventState
@@ -20,7 +21,6 @@ import de.miraculixx.veinminer.utils.cGreen
 import de.miraculixx.veinminer.utils.cHighlight
 import de.miraculixx.veinminer.utils.cRed
 import de.miraculixx.veinminer.utils.mcServer
-import me.lucko.fabric.api.permissions.v0.Permissions
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
@@ -63,7 +63,7 @@ class Veinminer : ModInitializer {
         // Registration
         ActiveHost.host = FabricHost
         EventState.configManager = ConfigManager
-        EventState.checkPermission = { player: Player, node: String -> Permissions.check(player, node) }
+        EventState.checkPermission = { player: Player, node: String -> player.checkPermission(node.toPermissionId(), false) }
         FabricVeinminerCommand.register()
 
         // Block-break / attack hooks → delegate to common VeinMinerEvent

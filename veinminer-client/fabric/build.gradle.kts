@@ -12,7 +12,7 @@ dependencies {
     implementation(project(":veinminer:veinminer-fabric"))
     implementation(include(project(":veinminer-client:veinminer-client-common"))!!)
 
-    val modMenuVersion = outlet.latestModrinthModVersion("modmenu", outlet.mcVersions())
+    val modMenuVersion = outlet.latestModrinthModVersion("modmenu", outlet.mcVersions()) ?: "22.0.0-beta.2"
     compileOnly("com.terraformersmc:modmenu:$modMenuVersion")
 }
 

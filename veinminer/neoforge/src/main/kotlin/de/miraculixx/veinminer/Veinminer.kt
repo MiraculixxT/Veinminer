@@ -89,7 +89,7 @@ class Veinminer(modBus: IEventBus, container: ModContainer) {
 
         // Commands
         gameBus.addListener<RegisterCommandsEvent> { event ->
-            NeoForgeVeinminerCommand.register(event.dispatcher, event.buildContext)
+            NeoForgeVeinminerCommand.register(event.dispatcher)
         }
 
         // Server lifecycle / network init

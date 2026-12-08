@@ -2,28 +2,34 @@ package de.miraculixx.veinminer.command
 
 import de.miraculixx.veinminer.ActiveConfig
 import de.miraculixx.veinminer.config.ConfigManager
+import de.miraculixx.veinminer.utils.mcServer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
-import net.minecraft.commands.CommandSourceStack
-import me.lucko.fabric.api.permissions.v0.Permissions as FabricPermissions
-import net.minecraft.server.permissions.Permissions as VanillaPermissions
+import net.fabricmc.fabric.api.permission.v1.PermissionContext
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates
+import net.minecraft.resources.Identifier
+import net.minecraft.server.permissions.PermissionLevel
 
 object FabricVeinminerCommand {
     fun register() {
         ActiveConfig.bridge = ConfigManager
         Permissions.install { src, node ->
-            val css = src as? CommandSourceStack ?: return@install false
-            css.isSingleplayerOwner() ||
-                FabricPermissions.check(css, node, false) ||
-                css.permissions().hasPermission(VanillaPermissions.COMMANDS_GAMEMASTER)
+            val owner = src as? PermissionContextOwner ?: return@install false
+            owner.permissionContext.isSingleplayerOwner() || owner.checkPermission(node.toPermissionId(), PermissionLevel.GAMEMASTERS)
         }
-        CommandRegistrationCallback.EVENT.register { dispatcher, registry, _ ->
-            dispatcher.register(VeinminerCommand.build(registry))
+        Permissions.installRequirement { node, extra ->
+            PermissionPredicates.custom<PermissionContextOwner>({ ctx -> extra() && Permissions.check(ctx, node) }, false)
+        }
+        CommandRegistrationCallback.EVENT.register { dispatcher, _, _ ->
+            dispatcher.register(VeinminerCommand.build())
         }
     }
 
-    private fun CommandSourceStack.isSingleplayerOwner(): Boolean {
-        val server = runCatching { server }.getOrNull() ?: return false
-        val player = player ?: return false
-        return server.isSingleplayerOwner(player.nameAndId())
+    fun String.toPermissionId(): Identifier = Identifier.fromNamespaceAndPath("veinminer", removePrefix("veinminer."))
+
+    private fun PermissionContext.isSingleplayerOwner(): Boolean {
+        if (type() != PermissionContext.Type.PLAYER) return false
+        val server = get(PermissionContext.SERVER) ?: mcServer ?: return false
+        return !server.isDedicatedServer && server.singleplayerProfile?.id() == uuid()
     }
 }

@@ -15,7 +15,10 @@ object ServerMetrics {
     fun start(config: BaseConfigManager<*>, platform: String, integrated: Boolean, enchantVersion: () -> String?) {
         val host = ActiveHost.host
         val hint = "\"metrics\": false in ${config.configDir.resolve("settings.json")}"
-        Metrics.start("server", config.configDir.resolve("metrics-server.json"), host.logger, hint, { config.settings.metrics }) { id ->
+        Metrics.start(
+            "vm", "server", "Veinminer", "versions, settings, amounts",
+            config.configDir.resolve("metrics-server.json"), host.logger, hint, { config.settings.metrics },
+        ) { id ->
             buildJsonObject {
                 put("id", id)
                 put("platform", platform)

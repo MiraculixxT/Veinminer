@@ -304,7 +304,7 @@ object VeinMinerEvent {
 
     private fun Block.destroy() {
         val center = location.toCenterLocation()
-        world.playSound(center, blockSoundGroup.breakSound, 1f, 1f)
+        blockSoundGroup.breakSound?.let { world.playSound(center, it, 1f, 1f) }
         world.spawnParticle(Particle.BLOCK, center, 20, blockData)
         type = Material.AIR
     }

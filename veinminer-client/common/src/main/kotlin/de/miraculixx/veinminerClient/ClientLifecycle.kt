@@ -34,7 +34,10 @@ object ClientLifecycle {
     fun startMetrics(configDir: Path, platform: String, version: String) {
         val dir = configDir.resolve("Veinminer")
         val hint = "\"metrics\": false in ${dir.resolve("client_patterns.json")}"
-        Metrics.start("client", dir.resolve("metrics-client.json"), LOGGER, hint, { ClientPatternConfig.settings.metrics }) { id ->
+        Metrics.start(
+            "vm", "client", "Veinminer", "versions, pattern amounts",
+            dir.resolve("metrics-client.json"), LOGGER, hint, { ClientPatternConfig.settings.metrics },
+        ) { id ->
             val patterns = ClientPatternConfig.settings.patterns.toList()
             buildJsonObject {
                 put("id", id)

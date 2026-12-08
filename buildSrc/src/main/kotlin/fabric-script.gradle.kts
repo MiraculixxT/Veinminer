@@ -41,12 +41,6 @@ dependencies {
     println("Fabric Language Kotlin: $flkVersion")
     implementation("net.fabricmc:fabric-language-kotlin:$flkVersion")
 
-    //
-    // Permissions configuration
-    //
-    val fabricPermAPI by properties // doesn't update their version tags good enough for auto...
-    implementation(include("me.lucko:fabric-permissions-api:$fabricPermAPI")!!)
-
     // Add all non-mod dependencies to the jar
     transitiveInclude.resolvedConfiguration.resolvedArtifacts.forEach {
         include(it.moduleVersion.id.toString())

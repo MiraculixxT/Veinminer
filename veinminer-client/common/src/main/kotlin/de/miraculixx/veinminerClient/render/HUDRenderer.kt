@@ -1,10 +1,9 @@
 package de.miraculixx.veinminerClient.render
 
 import de.miraculixx.veinminerClient.ClientLifecycle
-import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.resources.Identifier
 
 abstract class HUDRenderer {
@@ -15,13 +14,13 @@ abstract class HUDRenderer {
     private val FORBIDDEN_ICON = icon("forbidden")
     private var target: Identifier? = null
 
-    fun renderCrosshair(graphics: GuiGraphicsExtractor, deltaTracker: DeltaTracker) {
+    fun renderCrosshair(graphics: GuiGraphicsExtractor) {
         if (target == null) return
 
         val client = Minecraft.getInstance()
         val window = client.window
 
-        graphics.blit(RenderPipelines.CROSSHAIR, target!!, (window.guiScaledWidth / 2) + 2, (window.guiScaledHeight / 2) - 10, 0f, 0f, 8, 8, 8, 8)
+        graphics.blit(GuiPipeline.CROSSHAIR, target!!, (window.guiScaledWidth / 2) + 2, (window.guiScaledHeight / 2) - 10, 0f, 0f, 8, 8, 8, 8)
     }
 
     fun updateTarget(target: String?) {

@@ -1,6 +1,6 @@
 plugins {
     `kotlin-dsl`
-    kotlin("plugin.serialization") version "2.4.20"
+    kotlin("plugin.serialization") version "2.5.0"
 }
 
 repositories {
@@ -14,7 +14,7 @@ repositories {
 
 dependencies {
     fun pluginDep(id: String, version: String) = "${id}:${id}.gradle.plugin:${version}"
-    val kotlinVersion = "2.4.20"
+    val kotlinVersion = "2.5.0"
 
     compileOnly(kotlin("gradle-plugin", kotlinVersion))
     runtimeOnly(kotlin("gradle-plugin", kotlinVersion))
@@ -23,15 +23,15 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.10.+")
 
     // Fabric implementation
-    implementation("net.fabricmc:fabric-loom:1.18.1")
+    implementation("net.fabricmc:fabric-loom:1.19.7")
 
     // Paper implementation
-    implementation(pluginDep("io.papermc.paperweight.userdev", "2.0.0-beta.23"))
+    implementation(pluginDep("io.papermc.paperweight.userdev", "2.0.0-beta.24"))
     implementation(pluginDep("xyz.jpenilla.run-paper", "3.1.0"))
     implementation(pluginDep("de.eldoria.plugin-yml.paper", "0.7.+"))
 
     // NeoForge implementation
-    implementation(pluginDep("net.neoforged.moddev", "2.0.147"))
+    implementation(pluginDep("net.neoforged.moddev", "2.0.150"))
 
     // Project configuration
     implementation(pluginDep("com.gradleup.shadow", "9.6.1"))
