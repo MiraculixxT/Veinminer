@@ -20,7 +20,7 @@ import java.util.function.Consumer
  * Regenerated on every pack scan, so changes apply on world (re)load.
  */
 object EnchantmentPackSource : RepositorySource {
-    private val title = Component.literal("Veinminer Enchantment")
+    private val title = Component.translatable("veinminer.pack.enchantment.title")
     private val location = PackLocationInfo("veinminer_enchantment", title, PackSource.BUILT_IN, Optional.empty())
     private val metadata = Pack.Metadata(title, PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), emptyList())
     private val selection = PackSelectionConfig(true, Pack.Position.TOP, false)

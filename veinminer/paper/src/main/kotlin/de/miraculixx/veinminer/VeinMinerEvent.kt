@@ -3,7 +3,6 @@
 package de.miraculixx.veinminer
 
 import de.miraculixx.kpaper.event.listen
-import de.miraculixx.kpaper.extensions.bukkit.cmp
 import de.miraculixx.kpaper.extensions.server
 import de.miraculixx.kpaper.runnables.taskRunLater
 import de.miraculixx.veinminer.Veinminer.Companion.VEINMINE
@@ -12,6 +11,7 @@ import de.miraculixx.veinminer.data.BlockPosition
 import de.miraculixx.veinminer.data.FixedBlockGroup
 import de.miraculixx.veinminer.data.VeinminerSettingsOverride
 import de.miraculixx.veinminer.pattern.Surface
+import de.miraculixx.veinminer.utils.cBase
 import de.miraculixx.veinminer.utils.debug
 import de.miraculixx.veinminer.utils.permissionVeinmine
 import de.miraculixx.veinminer.network.NetworkRouter
@@ -21,7 +21,9 @@ import de.miraculixx.veinminer.pattern.VeinmineAction
 import de.miraculixx.veinminer.pattern.Veinmining
 import de.miraculixx.veinminer.pattern.isMatureAgeTarget
 import de.miraculixx.veinminer.utils.toVeinminer
+import io.papermc.paper.adventure.PaperAdventure
 import io.papermc.paper.datacomponent.DataComponentTypes
+import net.minecraft.network.chat.Component
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -98,7 +100,15 @@ object VeinMinerEvent {
         val attribute = player.getAttribute(Attribute.BLOCK_BREAK_SPEED) ?: return@listen
         attribute.removeModifier(attributeNamespace)
         attribute.addTransientModifier(modifier)
-        if (debug) player.sendMessage(cmp("Modifier: ${"%.3f".format(speed + 1.0)}x for $amount blocks"))
+        if (debug) player.sendMessage(
+            PaperAdventure.asAdventure(
+                Component.translatable(
+                    "veinminer.debug.speed_modifier",
+                    "%.3f".format(speed + 1.0),
+                    amount
+                ).withColor(cBase)
+            )
+        )
     }
 
     @Suppress("unused")

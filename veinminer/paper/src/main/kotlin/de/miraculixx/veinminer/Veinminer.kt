@@ -4,26 +4,27 @@ package de.miraculixx.veinminer
 
 import com.mojang.logging.LogUtils
 import de.miraculixx.kpaper.event.listen
-import de.miraculixx.kpaper.extensions.bukkit.addUrl
-import de.miraculixx.kpaper.extensions.bukkit.cmp
-import de.miraculixx.kpaper.extensions.bukkit.plus
 import de.miraculixx.kpaper.extensions.pluginManager
 import de.miraculixx.kpaper.main.KPaper
 import de.miraculixx.kpaper.runnables.taskRunLater
 import de.miraculixx.veinminer.command.ActiveHost
 import de.miraculixx.veinminer.command.PaperVeinminerCommand
 import de.miraculixx.veinminer.config.PaperConfigManager
-import de.miraculixx.veinminer.extensions.color
+import de.miraculixx.veinminer.utils.cBase
 import de.miraculixx.veinminer.utils.cGreen
+import de.miraculixx.veinminer.utils.cHighlight
 import de.miraculixx.veinminer.utils.cRed
 import de.miraculixx.veinminer.network.NetworkRouter
 import de.miraculixx.veinminer.networking.PaperPlatformNetwork
 import de.miraculixx.veinminer.networking.PaperServerCallbacks
 import de.miraculixx.veinminer.utils.PaperHost
 import de.miraculixx.veinminer.utils.ServerMetrics
-import de.miraculixx.veinminer.utils.cHighlight
+import io.papermc.paper.adventure.PaperAdventure
+import net.minecraft.network.chat.ClickEvent
+import net.minecraft.network.chat.Component
 import org.bukkit.NamespacedKey
 import org.bukkit.event.player.PlayerJoinEvent
+import java.net.URI
 
 class Veinminer : KPaper() {
     companion object {
@@ -61,10 +62,14 @@ class Veinminer : KPaper() {
         listen<PlayerJoinEvent> {
             if (PaperConfigManager.firstInstall && it.player.isOp) {
                 it.player.sendMessage(
-                    (cmp("\nVeinminer was installed for the first time.") +
-                        cmp("\n• By default only ores are veinmine-able") +
-                        cmp("\n• Click ") + cmp("here", cHighlight.color()) + cmp(" to see how to configure more"))
-                        .addUrl("https://modrinth.com/project/veinminer#config")
+                    PaperAdventure.asAdventure(
+                        Component.translatable(
+                            "veinminer.notify.first_install",
+                            Component.translatable("veinminer.notify.first_install.here").withColor(cHighlight)
+                        ).withColor(cBase).withStyle { style ->
+                            style.withClickEvent(ClickEvent.OpenUrl(URI("https://modrinth.com/project/veinminer#config")))
+                        }
+                    )
                 )
             }
         }
@@ -77,9 +82,18 @@ class Veinminer : KPaper() {
         ) { info ->
             listen<PlayerJoinEvent> {
                 if (it.player.isOp && !PaperConfigManager.settings.hideUpdates) {
+                    val download = Component.translatable("veinminer.notify.outdated.paper.download", info.module.modID)
+                        .withColor(cBase)
+                        .withStyle { style -> style.withClickEvent(ClickEvent.OpenUrl(URI("https://modrinth.com/project/${info.module.modID}"))) }
                     it.player.sendMessage(
-                        cmp("${info.module.modID} is outdated! Click here to download the latest version").addUrl("https://modrinth.com/project/${info.module.modID}") +
-                        cmp(" (Current: ") + cmp(info.currentVersion, cRed.color()) + cmp(", Latest: ") + cmp(info.latestVersion, cGreen.color()) + cmp(")")
+                        PaperAdventure.asAdventure(
+                            Component.translatable(
+                                "veinminer.notify.outdated.paper",
+                                download,
+                                Component.literal(info.currentVersion).withColor(cRed),
+                                Component.literal(info.latestVersion).withColor(cGreen)
+                            ).withColor(cBase)
+                        )
                     )
                 }
             }

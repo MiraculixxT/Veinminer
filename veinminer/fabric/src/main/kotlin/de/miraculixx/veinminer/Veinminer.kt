@@ -103,22 +103,24 @@ class Veinminer : ModInitializer {
             val canConfigure = permission.level().id() > 1 || !player.server.isDedicatedServer
             if (ConfigManager.firstInstall && canConfigure) {
                 player.sendSystemMessage(
-                    Component.literal("\nVeinminer was installed for the first time.")
-                        .append("\n• By default only ores are veinmine-able")
-                        .append("\n• Click ").append(Component.literal("here").withColor(cHighlight))
-                        .append(" to see how to configure more")
-                        .withStyle { it.withClickEvent(ClickEvent.OpenUrl(URI("https://modrinth.com/project/veinminer#config"))) }
+                    Component.translatable(
+                        "veinminer.notify.first_install",
+                        Component.translatable("veinminer.notify.first_install.here").withColor(cHighlight)
+                    ).withStyle { it.withClickEvent(ClickEvent.OpenUrl(URI("https://modrinth.com/project/veinminer#config"))) }
                 )
             }
 
             val info = updateInfo
             if (info != null && canConfigure && !ConfigManager.settings.hideUpdates) {
                 player.sendSystemMessage(
-                    Component.literal("${info.module.modID} is outdated! ")
-                        .append(" (Current: ").append(Component.literal(info.currentVersion).withColor(cRed))
-                        .append(", Latest: ").append(Component.literal(info.latestVersion).withColor(cGreen)).append(")")
-                        .append("\nDownload: ").append(VeinminerCommand.link("Modrinth", "https://modrinth.com/mod/${info.module.modID}"))
-                        .append(" | ").append(VeinminerCommand.link("CurseForge", "https://www.curseforge.com/minecraft/mc-mods/${info.module.cfID}"))
+                    Component.translatable(
+                        "veinminer.notify.outdated",
+                        info.module.modID,
+                        Component.literal(info.currentVersion).withColor(cRed),
+                        Component.literal(info.latestVersion).withColor(cGreen),
+                        VeinminerCommand.link("veinminer.link.modrinth", "https://modrinth.com/mod/${info.module.modID}"),
+                        VeinminerCommand.link("veinminer.link.curseforge", "https://www.curseforge.com/minecraft/mc-mods/${info.module.cfID}")
+                    )
                 )
             }
         }
